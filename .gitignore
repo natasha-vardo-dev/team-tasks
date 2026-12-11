@@ -1,0 +1,29 @@
+# Dependencies — reinstalled with npm install
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Secrets and local config — NEVER commit
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
