@@ -1,0 +1,149 @@
+.muted {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* ---- Team cards ---- */
+.card--link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--color-text);
+}
+
+.card--link:hover {
+  border-color: var(--color-accent);
+}
+
+.card__title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.card__meta {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--color-accent-text);
+}
+
+/* ---- Task list ---- */
+.task-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.task-row {
+  display: grid;
+  grid-template-columns: 1fr auto 120px 110px;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.task-row:hover {
+  background: #fafafb;
+}
+
+.task-row__title {
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .task-row {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+/* ---- Status badges ---- */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge--todo {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.badge--in_progress {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge--done {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.overdue {
+  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---- Task details ---- */
+.details {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px 24px;
+  margin: 24px 0 0;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.details dd {
+  margin: 0;
+}
+
+/* ---- Login ---- */
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login__card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.field input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font: 400 15px var(--font-sans);
+}
+
+.field input:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
