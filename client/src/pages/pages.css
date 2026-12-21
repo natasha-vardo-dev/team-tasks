@@ -147,3 +147,25 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
+
+/* ---- Loading / error messages (api.ts) ---- */
+.state {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.state--error {
+  color: #b91c1c;
+}
+
+.state p,
+.empty p {
+  margin: 0 0 12px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
