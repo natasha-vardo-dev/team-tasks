@@ -1,0 +1,87 @@
+.team-page .page__header {
+  align-items: flex-start;
+}
+
+.team-page .page__title {
+  margin-bottom: 4px;
+}
+
+/* List and form side by side; the form drops below on narrow screens */
+.team-page__columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.team-page__list {
+  flex: 999 1 520px;
+  min-width: 0;
+}
+
+.team-page__form {
+  flex: 1 1 320px;
+}
+
+/* ---- Status filter ---- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-link);
+  font: 500 14px var(--font-sans);
+  cursor: pointer;
+}
+
+.filter:hover {
+  background: #f9fafb;
+}
+
+/* aria-pressed is both accessibility info and the style hook */
+.filter[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.filter:focus-visible,
+.badge--button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Task rows (the row is no longer one big link) ---- */
+.team-page .task-list {
+  margin-top: 0;
+}
+
+.team-page .task-row__title {
+  color: var(--color-text);
+}
+
+.team-page .task-row__title:hover {
+  text-decoration: underline;
+}
+
+.badge--button {
+  border: 0;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.empty {
+  margin: 0;
+  padding: 32px 0;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}

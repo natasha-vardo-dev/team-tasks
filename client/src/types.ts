@@ -32,3 +32,10 @@ export interface Task {
   dueDate: string | null; // "YYYY-MM-DD" or null = no deadline
   createdAt: string;
 }
+
+export interface NewTaskInput {
+  title: string;
+  description: string | null;
+  assigneeId: string | null;
+  dueDate: string | null;
+}

@@ -3,9 +3,10 @@ import { Navigate, Routes, Route } from "react-router";
 import Layout from "./Layout";
 import LoginPage from "./pages/LoginPage";
 import TeamsPage from "./pages/TeamsPages";
-import TeamPage from "./pages/TeamPage";
-import TaskPage from "./pages/TaskPage";
+import TeamPage from "./pages/TeamPage/TeamPage";
+import TaskPage from "./pages/TaskPage/TaskPage";
 
+import "./pages/pages.css"
 
 function App() {
   return (
