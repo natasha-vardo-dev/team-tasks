@@ -1,4 +1,3 @@
-import * as mocks from "./mocks";
 import type { NewTaskInput, Task, TaskStatus, Team, User } from "./types";
 
 // ---- Response shapes ----
@@ -29,91 +28,78 @@ export class ApiError extends Error {
   }
 }
 
-// ---- Fake server internals (deleted on day 4) ----
+// ---- HTTP helper ----
 
-const DELAY_MS = 400;
+// Set VITE_API_URL in client/.env for other environments (e.g. production).
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api";
 
-// A copy of the tasks that lives while the tab is open:
-// created tasks survive navigation, but disappear on reload.
-let tasks: Task[] = [...mocks.tasks];
+const TIMEOUT_MS = 10_000;
 
-// Wait, then return a deep copy — like JSON from a real server,
-// the page can never accidentally change our "database".
-function respond<T>(data: T): Promise<T> {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(structuredClone(data)), DELAY_MS);
-  });
-}
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers: { "Content-Type": "application/json", ...options.headers },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    // fetch() only throws when there is no HTTP response at all
+    throw new ApiError(0, "Cannot reach the server. Check your connection and try again.");
+  }
 
-function fail(status: number, message: string): Promise<never> {
-  return new Promise((_, reject) => {
-    setTimeout(() => reject(new ApiError(status, message)), DELAY_MS);
-  });
-}
+  if (!response.ok) {
+    // Our server sends { error: "..." }; anything else gets a generic message
+    const body = await response.json().catch(() => null);
+    const message =
+      typeof body?.error === "string" ? body.error : `Request failed (${response.status})`;
+    throw new ApiError(response.status, message);
+  }
 
-function isMember(teamId: string): boolean {
-  return mocks.memberships.some(
-    (m) => m.teamId === teamId && m.userId === mocks.CURRENT_USER_ID,
-  );
+  // 204 No Content has no body to parse
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
 }
 
 // ---- Public functions (future: GET/POST/PATCH to /api/...) ----
 
-// GET /api/teams
 export function getMyTeams(): Promise<TeamSummary[]> {
-  const result = mocks.getTeamsForUser(mocks.CURRENT_USER_ID).map((team) => ({
-    ...team,
-    memberCount: mocks.getMembers(team.id).length,
-    openTaskCount: tasks.filter((t) => t.teamId === team.id && t.status !== "done").length,
-  }));
-  return respond(result);
+  return request("/teams");
 }
 
-// GET /api/teams/:teamId (+ members)
-export function getTeam(teamId: string): Promise<TeamDetails> {
-  const team = mocks.teams.find((t) => t.id === teamId);
-  if (!team || !isMember(teamId)) return fail(404, "Team not found");
-  return respond({ team, members: mocks.getMembers(teamId) });
+export async function getTeam(teamId: string): Promise<TeamDetails> {
+  // Two independent requests → run them in parallel
+  const [team, members] = await Promise.all([
+    request<Team>(`/teams/${teamId}`),
+    request<User[]>(`/teams/${teamId}/members`),
+  ]);
+  return { team, members };
 }
 
-// GET /api/teams/:teamId/tasks
 export function getTeamTasks(teamId: string): Promise<Task[]> {
-  if (!isMember(teamId)) return fail(404, "Team not found");
-  return respond(tasks.filter((t) => t.teamId === teamId));
+  return request(`/tasks?teamId=${encodeURIComponent(teamId)}`);
 }
 
-// GET /api/tasks/:taskId
-export function getTask(taskId: string): Promise<TaskDetails> {
-  const task = tasks.find((t) => t.id === taskId);
-  if (!task || !isMember(task.teamId)) return fail(404, "Task not found");
-  const team = mocks.teams.find((t) => t.id === task.teamId)!;
-  return respond({ task, team, assignee: mocks.getUser(task.assigneeId) ?? null });
+export async function getTask(taskId: string): Promise<TaskDetails> {
+  // The task tells us its team, so these requests must run one after another
+  const task = await request<Task>(`/tasks/${taskId}`);
+  const { team, members } = await getTeam(task.teamId);
+  const assignee = members.find((m) => m.id === task.assigneeId) ?? null;
+  return { task, team, assignee };
 }
 
-// POST /api/teams/:teamId/tasks
 export function createTask(teamId: string, input: NewTaskInput): Promise<Task> {
-  if (!isMember(teamId)) return fail(404, "Team not found");
-  if (input.title.trim() === "") return fail(400, "Title is required");
-
-  const task: Task = {
-    id: crypto.randomUUID(),
-    teamId,
-    status: "todo",
-    createdAt: new Date().toISOString(),
-    ...input,
-  };
-  tasks = [task, ...tasks];
-  return respond(task);
+  return request("/tasks", {
+    method: "POST",
+    body: JSON.stringify({ teamId, ...input }),
+  });
 }
 
-// PATCH /api/tasks/:taskId
 export function updateTaskStatus(taskId: string, status: TaskStatus): Promise<Task> {
-  const existing = tasks.find((t) => t.id === taskId);
-  if (!existing) return fail(404, "Task not found");
-
-  const updated: Task = { ...existing, status };
-  tasks = tasks.map((t) => (t.id === taskId ? updated : t));
-  return respond(updated);
+  return request(`/tasks/${taskId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
 }
 
 // Turn any thrown value into a message a person can read.

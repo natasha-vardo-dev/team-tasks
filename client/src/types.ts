@@ -1,5 +1,7 @@
 export type TaskStatus = "todo" | "in_progress" | "done";
 
+export const TASK_STATUSES: TaskStatus[] = ["todo", "in_progress", "done"];
+
 export type TeamRole = "owner" | "member";
 
 export interface User {
